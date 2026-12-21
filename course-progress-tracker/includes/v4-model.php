@@ -175,6 +175,19 @@ function cpt_v4_index($data) {
                 ];
                 $ids[] = $it['id'];
             }
+            // A sub-chapter with a text but no items is itself ONE page (the
+            // author put the content in the title to save a click): count it.
+            if (!$ids && trim((string) (isset($g['intro']) ? $g['intro'] : '')) !== '') {
+                $html = $g['intro'];
+                $idx['items'][$gid] = [
+                    'chapter' => $cid, 'group' => $gid, 'title' => $g['title'],
+                    'kind' => cpt_v4_video_ids($html) ? 'video' : 'read',
+                    'videos' => cpt_v4_video_ids($html),
+                    'done_button' => cpt_v4_has_done_button($html),
+                    'comments' => false, 'virtual' => true,
+                ];
+                $ids[] = $gid;
+            }
             $rule = isset($g['rule']) ? $g['rule'] : 'one';
             $idx['groups'][$gid] = [
                 'chapter' => $cid, 'title' => $g['title'], 'rule' => $rule,

@@ -77,13 +77,19 @@ function cpt_v4_payload($data, $with_raw = false) {
                 'intro' => cpt_v4_render_html(isset($g['intro']) ? $g['intro'] : ''),
                 'items' => [],
             ];
+            $src_items = isset($g['items']) ? $g['items'] : [];
+            if (!$src_items && !empty($idx['items'][$g['id']]['virtual'])) {
+                // content-only sub-chapter = one page (see cpt_v4_index)
+                $src_items = [['id' => $g['id'], 'title' => $g['title'], 'html' => $g['intro'], 'virtual' => true]];
+                $gg['intro'] = '';
+            }
             if ($with_raw) { $gg['rawIntro'] = isset($g['intro']) ? $g['intro'] : ''; }
-            foreach ((isset($g['items']) ? $g['items'] : []) as $it) {
+            foreach ($src_items as $it) {
                 $m = $idx['items'][$it['id']];
                 $ii = [
                     'id' => $it['id'], 'title' => $it['title'],
                     'kind' => $m['kind'], 'mode' => cpt_v4_item_mode($m),
-                    'videos' => $m['videos'], 'comments' => $m['comments'],
+                    'videos' => $m['videos'], 'comments' => $m['comments'], 'virtual' => !empty($it['virtual']),
                     'html' => cpt_v4_render_html(isset($it['html']) ? $it['html'] : '', $it['id']),
                 ];
                 if ($with_raw) { $ii['raw'] = isset($it['html']) ? $it['html'] : ''; }

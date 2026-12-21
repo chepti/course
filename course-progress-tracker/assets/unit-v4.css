@@ -402,3 +402,21 @@ html.cpt-v4-root, html:has(body.cpt-v4-page), body.cpt-v4-page { overflow-x: cli
 @media (prefers-reduced-motion: reduce) {
   #cu4 *, .cu4-panel * { transition: none !important; animation: none !important; }
 }
+
+
+/* ---- styled dialogs (replace confirm / prompt / alert) ---- */
+.cu4-dlg-scrim { position: fixed; inset: 0; z-index: 100010; background: rgba(20, 28, 38, .5); display: flex; align-items: center; justify-content: center; padding: 16px; direction: rtl; font-family: 'Rubik', sans-serif; }
+.cu4-dlg { background: #fff; border-radius: 18px; width: min(460px, 100%); padding: 22px 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); max-height: 90vh; overflow-y: auto; }
+.cu4-dlg h3 { margin: 0 0 8px; font-size: 19px; }
+.cu4-dlg p { margin: 0 0 14px; color: #44505c; line-height: 1.55; }
+.cu4-dlg-f { display: block; margin-bottom: 14px; font-weight: 500; font-size: 14.5px; }
+.cu4-dlg-f > span { display: block; margin-bottom: 5px; }
+.cu4-dlg-f input, .cu4-dlg-f textarea { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #c9d2dc; border-radius: 10px; font: inherit; }
+.cu4-dlg-f input.is-bad, .cu4-dlg-f textarea.is-bad { border-color: #d64545; background: #fff5f5; }
+.cu4-dlg-f small { display: block; margin-top: 4px; color: #6b7785; font-weight: 400; }
+.cu4-dlg-foot { display: flex; gap: 10px; margin-top: 6px; }
+.cu4-dlg .cu4-pill-danger { background: #d64545; color: #fff; border-color: #d64545; }
+.cu4-dlg .cu4-pill { display: inline-flex; align-items: center; gap: 6px; padding: 9px 22px; border-radius: 999px; border: 1px solid #c9d2dc; background: #fff; color: #2b3640; font: inherit; font-weight: 600; cursor: pointer; }
+.cu4-dlg .cu4-pill-solid { background: #2a8c8c; border-color: #2a8c8c; color: #fff; }
+.cu4-dlg .cu4-pill-danger { background: #d64545; border-color: #d64545; color: #fff; }
+.cu4-dlg .cu4-pill:hover { filter: brightness(.95); }

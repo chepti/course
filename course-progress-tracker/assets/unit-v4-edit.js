@@ -42,7 +42,10 @@
                  btn('item_up', it.id, '', 'up', '', 'הזזה למעלה ברשימה') +
                  btn('item_down', it.id, '', 'down', '', 'הזזה למטה ברשימה') +
                  btn('item_delete', it.id, 'מחיקה', 'trash', 'cu4-pill-danger') +
-                 btn('group_edit', it.group.id, 'הגדרות תת-הפרק', 'settings', '', 'שם תת-הפרק, כלל ההשלמה והפתיח');
+                 btn('group_edit', it.group.id, 'הגדרות תת-הפרק', 'settings', '', 'שם תת-הפרק, כלל ההשלמה והפתיח') +
+                 btn('chapter_addgroup', it.group.chapter.id, 'תת-פרק חדש', 'plus', '', 'תת-פרק חדש בפרק "' + it.group.chapter.title + '"') +
+                 btn('chapter_edit', it.group.chapter.id, 'הגדרות הפרק', 'settings', '', 'שם הפרק והפתיח שלו') +
+                 btn('chapter_add', '', 'פרק חדש', 'plus');
         } else if (route.type === 'g') {
             var g = X.groups[route.id];
             h += '<span class="cu4-editbar-label">תת-פרק</span>' +
@@ -73,9 +76,151 @@
                 App.replaceUnit(res.data.unit, res.data.focus);
                 return true;
             }
-            window.alert('הפעולה נכשלה: ' + (res && res.data && res.data.message ? res.data.message : 'שגיאה'));
-            return false;
-        }).catch(function () { window.alert('שגיאת רשת. השינוי לא נשמר.'); return false; });
+            return App.dialog({ title: 'הפעולה נכשלה', text: res && res.data && res.data.message ? res.data.message : 'שגיאה', ok: 'הבנתי', noCancel: true }).then(function () { return false; });
+        }).catch(function () {
+            return App.dialog({ title: 'שגיאת רשת', text: 'השינוי לא נשמר. אפשר לנסות שוב.', ok: 'הבנתי', noCancel: true }).then(function () { return false; });
+        });
+    }
+
+    // ---------------------------------------------------------------- rich editor: components instead of [tokens]
+    //
+    // Stored content keeps the existing tokens ([video: ..], [prompt]..[/prompt],
+    // [canva: ..], [done-button: ..]) so nothing else changes - but the author
+    // never types them: in the editor they are shown as blocks, added with the
+    // toolbar buttons and changed with a double click.
+
+    var RX = {
+        video: /(?:<p>\s*)?\[video:\s*([^\]\|]+?)\s*(?:\|\s*([^\]]*?))?\s*\](?:\s*<\/p>)?/g,
+        canva: /(?:<p>\s*)?\[canva:\s*([^\]\s]+)\s*\](?:\s*<\/p>)?/g,
+        done: /(?:<p>\s*)?\[done-button:\s*([^\]]+?)\s*\](?:\s*<\/p>)?/g,
+        prompt: /(?:<p>\s*)?\[prompt\]([\s\S]*?)\[\/prompt\](?:\s*<\/p>)?/g
+    };
+    var PH_ICON = {
+        video: '<polygon points="6 3 20 12 6 21 6 3"/>',
+        prompt: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+        canva: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+        done: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+        button: '<rect x="2" y="8" width="20" height="8" rx="4"/><path d="M8 12h8"/>'
+    };
+    var CONTENT_CSS =
+        'body{direction:rtl;font-family:Rubik,Arial,sans-serif;font-size:16px;line-height:1.6}' +
+        '.cu4-ph{display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px 16px;border-radius:14px;background:#eef7f7;border:1.5px dashed #2a8c8c;cursor:pointer;user-select:none}' +
+        '.cu4-ph img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none}' +
+        '.cu4-ph-ic{width:36px;height:36px;border-radius:50%;background:#2a8c8c;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}' +
+        '.cu4-ph-ic svg{width:18px;height:18px}' +
+        '.cu4-ph-tx{display:flex;flex-direction:column;min-width:0}.cu4-ph-tx b{font-size:15px}' +
+        '.cu4-ph-tx small{color:#5d6b78;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}' +
+        '.button-wrapper{margin:14px 0}' +
+        'a.styled-button{display:inline-block;padding:10px 22px;border-radius:999px;background:linear-gradient(45deg,#2a8c8c,#27ae60);color:#fff!important;font-weight:700;text-decoration:none}';
+
+    function svg(name, color) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + PH_ICON[name] + '</svg>';
+    }
+    function svgUri(name) { return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg(name, '#2a8c8c')); }
+    function escH(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function ytId(url) { var m = String(url).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
+    function plain(html) {
+        var d = document.createElement('div');
+        d.innerHTML = String(html).replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p[^>]*>/gi, '\n\n');
+        return (d.textContent || '').trim();
+    }
+
+    function tokenOf(type, d) {
+        if (type === 'video') { return '[video: ' + d.url + (d.title ? ' | ' + d.title.replace(/[\]|]/g, ' ') : '') + ']'; }
+        if (type === 'canva') { return '[canva: ' + d.url + ']'; }
+        if (type === 'done') { return '[done-button: ' + d.label.replace(/\]/g, ' ') + ']'; }
+        return '[prompt]' + escH(d.text).replace(/\n/g, '<br>') + '[/prompt]';
+    }
+    function placeholder(type, d) {
+        var label = { video: 'סרטון', canva: 'מצגת קנבה', done: 'תיבת סיום למשימה', prompt: 'פרומפט להעתקה' }[type];
+        var detail = type === 'video' ? (d.title || d.url) : type === 'canva' ? d.url : type === 'done' ? d.label : d.text.replace(/\s+/g, ' ').slice(0, 90);
+        var thumb = type === 'video' && ytId(d.url) ? '<img src="https://i.ytimg.com/vi/' + ytId(d.url) + '/default.jpg" alt="">' : '';
+        return '<div class="cu4-ph cu4-ph-' + type + '" contenteditable="false" data-type="' + type + '" data-tok="' + encodeURIComponent(tokenOf(type, d)) + '">' +
+            thumb + '<span class="cu4-ph-ic">' + svg(type, '#fff') + '</span><span class="cu4-ph-tx"><b>' + label + '</b><small>' + escH(detail) + '</small></span></div>';
+    }
+    function toPlaceholders(html) {
+        return String(html)
+            .replace(RX.video, function (m, url, title) { return placeholder('video', { url: url, title: title || '' }); })
+            .replace(RX.canva, function (m, url) { return placeholder('canva', { url: url }); })
+            .replace(RX.done, function (m, label) { return placeholder('done', { label: label }); })
+            .replace(RX.prompt, function (m, text) { return placeholder('prompt', { text: plain(text) }); });
+    }
+    function toTokens(html) {
+        return String(html).replace(/<div[^>]*\bcu4-ph\b[^>]*>[\s\S]*?<\/div>/g, function (m) {
+            var t = m.match(/data-tok="([^"]*)"/);
+            return t ? decodeURIComponent(t[1]) : '';
+        });
+    }
+    function dataOf(node) {
+        var type = node.getAttribute('data-type'), tok = decodeURIComponent(node.getAttribute('data-tok') || '');
+        var m;
+        if (type === 'video' && (m = /\[video:\s*([^\]\|]+?)\s*(?:\|\s*([^\]]*?))?\s*\]/.exec(tok))) { return { type: type, url: m[1], title: m[2] || '' }; }
+        if (type === 'canva' && (m = /\[canva:\s*([^\]\s]+)/.exec(tok))) { return { type: type, url: m[1] }; }
+        if (type === 'done' && (m = /\[done-button:\s*([^\]]+?)\s*\]/.exec(tok))) { return { type: type, label: m[1] }; }
+        if (type === 'prompt' && (m = /\[prompt\]([\s\S]*?)\[\/prompt\]/.exec(tok))) { return { type: type, text: plain(m[1]) }; }
+        return { type: type };
+    }
+
+    var FORMS = {
+        video: { title: 'סרטון', fields: [
+            { key: 'url', label: 'קישור לסרטון ביוטיוב', type: 'url', required: true, placeholder: 'https://www.youtube.com/watch?v=...' },
+            { key: 'title', label: 'כותרת מעל הסרטון (לא חובה)' }] },
+        canva: { title: 'מצגת קנבה', fields: [
+            { key: 'url', label: 'קישור לשיתוף (תצוגה) של המצגת בקנבה', type: 'url', required: true }] },
+        done: { title: 'תיבת סיום למשימה', fields: [
+            { key: 'label', label: 'הטקסט שליד התיבה', required: true, placeholder: 'העליתי את היצירה שלי לחומר פתוח' }],
+            help: 'כשהמשתלמת מסמנת את התיבה, הפריט מקבל וי.' },
+        prompt: { title: 'פרומפט להעתקה', fields: [
+            { key: 'text', label: 'הטקסט שיועתק בלחיצה', type: 'textarea', rows: 8, required: true }] }
+    };
+
+    function setupEditor(ed) {
+        ed.on('BeforeSetContent', function (e) { if (typeof e.content === 'string') { e.content = toPlaceholders(e.content); } });
+        ed.on('GetContent', function (e) { if (typeof e.content === 'string') { e.content = toTokens(e.content); } });
+
+        function addComponent(type, existing) {
+            var f = FORMS[type], vals = existing || {};
+            App.dialog({
+                title: (existing ? 'עריכת ' : 'הוספת ') + f.title, text: f.help || '', ok: existing ? 'עדכון' : 'הוספה',
+                fields: f.fields.map(function (x) { return Object.assign({}, x, { value: vals[x.key] || '' }); })
+            }).then(function (v) {
+                if (!v) { return; }
+                var html = placeholder(type, v);
+                ed.undoManager.transact(function () {
+                    if (existing && existing.node) { ed.dom.setOuterHTML(existing.node, html); }
+                    else { ed.insertContent(html); }
+                });
+            });
+        }
+        function buttonDialog(link) {
+            App.dialog({
+                title: link ? 'עריכת כפתור' : 'הוספת כפתור מעוצב', ok: link ? 'עדכון' : 'הוספה',
+                fields: [
+                    { key: 'text', label: 'הטקסט על הכפתור', required: true, value: link ? link.textContent : '', placeholder: 'לפתיחת הכלי' },
+                    { key: 'url', label: 'לאן הכפתור מוביל (קישור)', type: 'url', required: true, value: link ? link.getAttribute('href') : '', placeholder: 'https://' }]
+            }).then(function (v) {
+                if (!v) { return; }
+                ed.undoManager.transact(function () {
+                    if (link) { link.setAttribute('href', v.url); link.setAttribute('data-mce-href', v.url); link.textContent = v.text; }
+                    else { ed.insertContent('<div class="button-wrapper"><a class="styled-button" href="' + escH(v.url) + '" target="_blank" rel="noopener">' + escH(v.text) + '</a></div>'); }
+                });
+            });
+        }
+        function btnDef(type, text, tip) {
+            ed.addButton('cu4' + type, { text: text, tooltip: tip, image: svgUri(type), onclick: function () { addComponent(type); } });
+        }
+        btnDef('video', 'סרטון', 'הוספת סרטון מיוטיוב');
+        btnDef('prompt', 'פרומפט', 'הוספת פרומפט להעתקה');
+        btnDef('canva', 'מצגת', 'הוספת מצגת קנבה');
+        btnDef('done', 'תיבת סיום', 'תיבת סיום למשימה');
+        ed.addButton('cu4button', { text: 'כפתור', tooltip: 'הוספת כפתור מעוצב עם קישור', image: svgUri('button'), onclick: function () { buttonDialog(null); } });
+
+        ed.on('dblclick', function (e) {
+            var ph = e.target.closest && e.target.closest('.cu4-ph');
+            if (ph) { var d = dataOf(ph); d.node = ph; addComponent(d.type, d); return; }
+            var a = e.target.closest && e.target.closest('a.styled-button');
+            if (a) { e.preventDefault(); buttonDialog(a); }
+        });
     }
 
     // ---------------------------------------------------------------- panel
@@ -108,7 +253,7 @@
               (opts.extra || '') +
               (opts.html !== null ?
                 '<label class="cu4-f"><span>' + esc(opts.htmlLabel || 'תוכן') + '</span></label>' +
-                '<p class="cu4-f-help">סרטון: <code>[video: קישור | כותרת]</code> · פרומפט להעתקה: <code>[prompt]הטקסט[/prompt]</code> · מצגת קנבה: <code>[canva: קישור]</code> · תיבת סיום למשימה: <code>[done-button: העליתי לחומר פתוח]</code></p>' +
+                '<p class="cu4-f-help">להוספת סרטון, כפתור מעוצב, פרומפט להעתקה, מצגת קנבה או תיבת סיום: הכפתורים הצבעוניים בסרגל שבראש העורך. לשינוי של רכיב קיים: לחיצה כפולה עליו.</p>' +
                 '<textarea id="' + EDITOR_ID + '" style="width:100%;min-height:300px"></textarea>' : '') +
             '</div>' +
             '<div class="cu4-panel-foot">' +
@@ -126,9 +271,11 @@
                     tinymce: {
                         wpautop: false,
                         height: Math.max(300, window.innerHeight - 430),
-                        toolbar1: 'formatselect bold italic bullist numlist link hr removeformat undo redo',
+                        toolbar1: 'formatselect bold italic underline bullist numlist link hr removeformat undo redo | cu4button cu4video cu4prompt cu4canva cu4done',
+                        toolbar2: '',
                         directionality: 'rtl',
-                        setup: function (ed) { ed.on('init', function () { ed.setContent(raw); }); }
+                        content_style: CONTENT_CSS,
+                        setup: function (ed) { setupEditor(ed); ed.on('init', function () { ed.setContent(raw); }); }
                     },
                     quicktags: true,
                     mediaButtons: true
@@ -148,7 +295,7 @@
             });
         });
         scrim.addEventListener('click', function () {
-            if (window.confirm('לסגור בלי לשמור?')) { closePanel(); }
+            App.dialog({ title: 'לסגור בלי לשמור?', text: 'שינויים שלא נשמרו יאבדו.', ok: 'לסגור בלי לשמור', cancel: 'להמשיך לערוך', danger: true }).then(function (v) { if (v) { closePanel(); } });
         });
         var t = document.getElementById('cu4-f-title');
         if (t) { t.focus(); }
@@ -225,9 +372,9 @@
     }
 
     function askNew(label, op, id) {
-        var name = window.prompt(label, '');
-        if (name === null) { return; }
-        send({ op: op, id: id, title: name.trim() });
+        App.dialog({ title: label, fields: [{ key: 'name', label: 'שם', required: true }], ok: 'יצירה' }).then(function (v) {
+            if (v) { send({ op: op, id: id, title: v.name }); }
+        });
     }
 
     document.addEventListener('click', function (e) {
@@ -239,16 +386,18 @@
         else if (op === 'group_edit') { editGroup(X.groups[id]); }
         else if (op === 'chapter_edit') { editChapter(X.chapters[id]); }
         else if (op === 'unit_edit') { editUnit(); }
-        else if (op === 'group_additem') { askNew('שם הפריט החדש:', 'group_additem', id); }
-        else if (op === 'chapter_addgroup') { askNew('שם תת-הפרק החדש:', 'chapter_addgroup', id); }
-        else if (op === 'chapter_add') { askNew('שם הפרק החדש:', 'chapter_add', ''); }
+        else if (op === 'group_additem') { askNew('פריט חדש', 'group_additem', id); }
+        else if (op === 'chapter_addgroup') { askNew('תת-פרק חדש', 'chapter_addgroup', id); }
+        else if (op === 'chapter_add') { askNew('פרק חדש', 'chapter_add', ''); }
         else if (/_(up|down)$/.test(op)) {
             var parts = op.split('_');
             send({ op: parts[0] + '_move', id: id, dir: parts[1] });
         }
         else if (/_delete$/.test(op)) {
             var what = op === 'item_delete' ? 'הפריט "' + X.items[id].title + '"' : (op === 'group_delete' ? 'תת-הפרק "' + X.groups[id].title + '"' : 'הפרק "' + X.chapters[id].title + '"');
-            if (window.confirm('למחוק את ' + what + '? אי אפשר לבטל את המחיקה.')) { send({ op: op, id: id }); }
+            App.dialog({ title: 'מחיקה', text: 'למחוק את ' + what + '? אי אפשר לבטל את המחיקה.', ok: 'מחיקה', danger: true }).then(function (v) {
+                if (v) { send({ op: op, id: id }); }
+            });
         }
     });
 

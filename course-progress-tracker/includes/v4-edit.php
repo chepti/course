@@ -74,6 +74,13 @@ function cpt_v4_apply_edit($data, $op, $a) {
         return $done($data, $new);
     }
 
+    // a content-only sub-chapter shows up as an item: edit it through the group
+    if (strpos($op, 'item_') === 0 && !empty($idx['items'][$id]['virtual'])) {
+        if ($op === 'item_save') { $op = 'group_save'; unset($a['rule']); }
+        elseif ($op === 'item_delete') { return $fail('זה תוכן של תת-הפרק עצמו. כדי להסיר אותו יש לרוקן את התוכן בעריכה.'); }
+        else { return $done($data, $id); }
+    }
+
     foreach ($data['chapters'] as $ci => $ch) {
         if (strpos($op, 'chapter_') === 0) {
             if ($ch['id'] !== $id) { continue; }

@@ -86,6 +86,58 @@
         return fetch(url, opt).then(function (r) { return r.json(); });
     }
 
+    /**
+     * Styled dialog (replaces confirm / prompt / alert). Resolves to null on
+     * cancel (button, Esc, click outside), else to {fieldKey: value}.
+     * o: {title, text, fields:[{key,label,type,value,placeholder,help,required,rows}], ok, cancel, danger, noCancel}
+     */
+    function dialog(o) {
+        return new Promise(function (resolve) {
+            var wrap = document.createElement('div');
+            wrap.className = 'cu4-dlg-scrim';
+            var fields = (o.fields || []).map(function (f, n) {
+                var ctl = f.type === 'textarea'
+                    ? '<textarea id="cu4-dlg-f' + n + '" rows="' + (f.rows || 4) + '" placeholder="' + esc(f.placeholder || '') + '">' + esc(f.value || '') + '</textarea>'
+                    : '<input id="cu4-dlg-f' + n + '" type="' + (f.type || 'text') + '" value="' + esc(f.value || '') + '" placeholder="' + esc(f.placeholder || '') + '"' + (f.type === 'url' ? ' dir="ltr"' : '') + '>';
+                return '<label class="cu4-dlg-f"><span>' + esc(f.label) + '</span>' + ctl + (f.help ? '<small>' + esc(f.help) + '</small>' : '') + '</label>';
+            }).join('');
+            wrap.innerHTML = '<div class="cu4-dlg" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '">' +
+                '<h3>' + esc(o.title) + '</h3>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + fields +
+                '<div class="cu4-dlg-foot"><button type="button" class="cu4-pill ' + (o.danger ? 'cu4-pill-danger' : 'cu4-pill-solid') + '" data-d="ok">' + esc(o.ok || 'אישור') + '</button>' +
+                (o.noCancel ? '' : '<button type="button" class="cu4-pill cu4-pill-ghost" data-d="cancel">' + esc(o.cancel || 'ביטול') + '</button>') + '</div></div>';
+            document.body.appendChild(wrap);
+            function close(v) {
+                document.removeEventListener('keydown', onKey, true);
+                wrap.remove();
+                resolve(v);
+            }
+            function submit() {
+                var out = {}, bad = null;
+                (o.fields || []).forEach(function (f, n) {
+                    var el = wrap.querySelector('#cu4-dlg-f' + n);
+                    out[f.key] = el.value.trim();
+                    el.classList.remove('is-bad');
+                    if (f.required && !out[f.key]) { el.classList.add('is-bad'); bad = bad || el; }
+                });
+                if (bad) { bad.focus(); return; }
+                close(out);
+            }
+            function onKey(e) {
+                if (e.key === 'Escape') { e.stopPropagation(); close(null); }
+                else if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON') { e.preventDefault(); submit(); }
+            }
+            document.addEventListener('keydown', onKey, true);
+            wrap.addEventListener('click', function (e) {
+                if (e.target === wrap) { close(null); return; }
+                var b = e.target.closest('[data-d]');
+                if (!b) { return; }
+                if (b.getAttribute('data-d') === 'ok') { submit(); } else { close(null); }
+            });
+            var first = wrap.querySelector('input, textarea') || wrap.querySelector('[data-d="ok"]');
+            if (first) { first.focus(); }
+        });
+    }
+
     function later(fn, ms) { var t = setTimeout(fn, ms); timers.push({ t: t }); return t; }
     function every(fn, ms) { var t = setInterval(fn, ms); timers.push({ i: t }); return t; }
     function clearPage() {
@@ -103,11 +155,11 @@
             X.chapters[ch.id] = ch;
             // "flat" chapter = one group holding one item (מבט על / דיון / משימה)
             ch.flat = ch.groups.length === 1 && ch.groups[0].items.length === 1 && !ch.intro;
-            if (!ch.flat || editing) { X.seq.push({ type: 'c', id: ch.id }); }
+            if (!ch.flat) { X.seq.push({ type: 'c', id: ch.id }); }
             ch.groups.forEach(function (g) {
                 X.groups[g.id] = g;
                 g.chapter = ch;
-                g.hasPage = editing || (!ch.flat && (g.items.length > 1 || !!g.intro));
+                g.hasPage = (editing && g.items.length === 0) || (!ch.flat && g.items.length > 1);
                 if (g.hasPage) { X.seq.push({ type: 'g', id: g.id }); }
                 g.items.forEach(function (it, n) {
                     X.items[it.id] = it;
@@ -213,7 +265,7 @@
     }
 
     function firstHref(ch) {
-        if (ch.flat && !editing) { return href('i', ch.groups[0].items[0].id); }
+        if (ch.flat) { return href('i', ch.groups[0].items[0].id); }
         return href('c', ch.id);
     }
 
@@ -229,7 +281,7 @@
                 '<button type="button" class="cu4-x" data-act="menu-close" aria-label="סגירה">' + icon('close') + '</button></div>';
         U.chapters.forEach(function (ch) {
             var cs = cState(ch.id);
-            if (ch.flat && !editing) {
+            if (ch.flat) {
                 var it = ch.groups[0].items[0];
                 h += '<div class="cu4-ch cu4-ch-flat">' + itemRow(it, ch.title, true) + '</div>';
                 return;
@@ -241,7 +293,8 @@
             ch.groups.forEach(function (g) {
                 var gs = gState(g.id);
                 var isOpen = open[g.id] || g.id === curGroup;
-                var single = g.items.length === 1 && !editing;
+                var single = g.items.length === 1;
+                if (!g.items.length && !editing) { return; }
                 if (single) {
                     h += '<div class="cu4-g cu4-g-single">' + itemRow(g.items[0], g.title, false, g) + '</div>';
                     return;
@@ -313,6 +366,7 @@
         var h = editBar() +
             '<div class="cu4-crumbs">' + crumbs + '</div>' +
             '<header class="cu4-head"><h2 class="cu4-title">' + esc(it.title) + '</h2>' + statusPill(it) + '</header>' +
+            (g.items.length === 1 && g.intro && !it.virtual ? '<div class="cu4-content cu4-gintro">' + g.intro + '</div>' : '') +
             '<div class="cu4-content" id="cu4-content">' + (it.html || '<p class="cu4-empty">עדיין אין כאן תוכן.</p>') + '</div>' +
             '<div class="cu4-comments" id="cu4-comments"></div>';
         if (logged) {
@@ -748,10 +802,12 @@
         else if (a === 'switch') {
             var on = act.getAttribute('data-on') === '1';
             var msg = on ? 'להפעיל את המבנה החדש לכל המשתלמות, בכל היחידות? ההתקדמות הקיימת שלהן נשמרת.' : 'לחזור למבנה הישן לכל המשתלמות?';
-            if (!window.confirm(msg)) { return; }
-            ajax('cpt_v4_switch', { nonce: C.nonce, on: on ? '1' : '0' }).then(function (res) {
-                if (res && res.success) { C.live = res.data.live; renderAdmin(); toast(C.live ? 'המבנה החדש פעיל לכולן' : 'חזרנו למבנה הישן'); }
-                else { window.alert('הפעולה נכשלה'); }
+            dialog({ title: on ? 'הפעלה לכל המשתלמות' : 'חזרה למבנה הישן', text: msg, ok: on ? 'להפעיל' : 'לחזור', danger: !on }).then(function (v) {
+                if (!v) { return; }
+                ajax('cpt_v4_switch', { nonce: C.nonce, on: on ? '1' : '0' }).then(function (res) {
+                    if (res && res.success) { C.live = res.data.live; renderAdmin(); toast(C.live ? 'המבנה החדש פעיל לכולן' : 'חזרנו למבנה הישן'); }
+                    else { toast('הפעולה נכשלה'); }
+                });
             });
         }
     });
@@ -767,6 +823,8 @@
         config: C,
         icon: icon,
         esc: esc,
+        dialog: dialog,
+        toast: toast,
         ajax: ajax,
         lookup: function () { return X; },
         route: function () { return route; },
