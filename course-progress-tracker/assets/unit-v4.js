@@ -479,6 +479,7 @@
         renderNav();
         root.classList.remove('is-menu-open');
         fillCopyButtons(main);
+        main.querySelectorAll('.cu4-content').forEach(linkify);
         setContext();
         if (r.type === 'i') { activateItem(X.items[r.id]); }
         if (!opts.keepScroll) {
@@ -753,6 +754,34 @@
             if (b.innerHTML.indexOf('svg') === -1) { b.innerHTML = icon('copy'); }
             b.setAttribute('type', 'button');
             b.setAttribute('aria-label', 'העתקת הפרומפט');
+        });
+    }
+
+    // Bare URLs typed into the text become real links (the editor does not do it).
+    function linkify(scope) {
+        var skip = /^(A|PRE|BUTTON|SCRIPT|STYLE|TEXTAREA|IFRAME|CODE)$/;
+        var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+            acceptNode: function (n) {
+                if (!/https?:\/\//.test(n.nodeValue)) { return NodeFilter.FILTER_REJECT; }
+                for (var p = n.parentNode; p && p !== scope; p = p.parentNode) { if (skip.test(p.nodeName)) { return NodeFilter.FILTER_REJECT; } }
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+        var nodes = [];
+        while (walker.nextNode()) { nodes.push(walker.currentNode); }
+        nodes.forEach(function (n) {
+            var text = n.nodeValue, frag = document.createDocumentFragment(), last = 0, m, rx = /https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+/g;
+            while ((m = rx.exec(text))) {
+                var url = m[0].replace(/[.,;:!?)\]]+$/, '');
+                if (m.index > last) { frag.appendChild(document.createTextNode(text.slice(last, m.index))); }
+                var a = document.createElement('a');
+                a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'cu4-autolink'; a.textContent = url;
+                frag.appendChild(a);
+                last = m.index + url.length;
+                rx.lastIndex = last;
+            }
+            if (last < text.length) { frag.appendChild(document.createTextNode(text.slice(last))); }
+            n.parentNode.replaceChild(frag, n);
         });
     }
 

@@ -420,3 +420,8 @@ html.cpt-v4-root, html:has(body.cpt-v4-page), body.cpt-v4-page { overflow-x: cli
 .cu4-dlg .cu4-pill-solid { background: #2a8c8c; border-color: #2a8c8c; color: #fff; }
 .cu4-dlg .cu4-pill-danger { background: #d64545; border-color: #d64545; color: #fff; }
 .cu4-dlg .cu4-pill:hover { filter: brightness(.95); }
+
+#cu4 .cu4-content a.cu4-autolink { direction: ltr; unicode-bidi: isolate; word-break: break-all; color: var(--cu4-accent); text-decoration: underline; }
+#cu4 .cu4-content .table-wrap { overflow-x: auto; margin: 18px 0; }
+#cu4 .cu4-content .table-wrap table { margin: 0; min-width: 640px; }
+#cu4 .cu4-content table td:first-child { font-weight: 700; }
