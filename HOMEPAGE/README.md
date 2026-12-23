@@ -105,3 +105,12 @@ scp -F "T:\.ssh\config" HOMEPAGE\site\img\*.jpg hostinger:/home/u630483490/publi
 - `api.php` טוען את `wp-load.php` מהתיקייה שמעליו לאימות אדמין + nonce. זהירות: אין להשתמש במשתנה בשם `$action` לפני טעינת וורדפרס — תוספים דורסים אותו.
 - שמירה יוצרת גיבוי אוטומטי `data.backup.json` בשרת.
 - קישור ישיר לחלל: `https://chepti.com/learn` (או ישן: `?space=learn`).
+
+## גישה לסוכן AI (agent.php)
+
+- תיעוד חי: https://chepti.com/home/agent.php?action=help · הוראות להדבקה: `AGENT.md` · המפתח: `agent-key.local.txt` (לא בגיט).
+- בשרת, מחוץ ל-public_html: `/home/u630483490/domains/chepti.com/home360_data/` — `agent_key.sha256` (רק ה-hash), `backups/` (עד 100 עותקים), `agent.log`.
+- ביטול גישה: למחוק את `agent_key.sha256`. החלפת מפתח: לכתוב לשם SHA-256 של מפתח חדש.
+- אין מחיקה. `hidden: true` מסתיר נקודה מהמבקרים; בפאנל העריכה יש תיבת סימון.
+- כתיבה של סוכן משנה את גרסת הנתונים, כך ששמירה מחלון עריכה ישן תציג אזהרת דריסה.
+- פריסה: `deploy.ps1 -SkipData` (בלי זה נדרס data.json שבשרת).

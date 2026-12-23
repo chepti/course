@@ -1,0 +1,3 @@
+# chepti.com — דף הבית 360 של חפציה
+API לסוכנים (עדכון נקודות במרחב): https://chepti.com/home/agent.php?action=help
+קריאה וכתיבה דורשות כותרת X-Key. בלי מפתח אפשר לקרוא רק את התיעוד.

@@ -375,6 +375,7 @@ button.chip:hover{transform:translateY(-2px);background:#fffdf8}
 .hs-title{position:relative}
 /* סימון קשר בזמן עריכה (הורה⇄ילדים) */
 .hotspot.hs-related .hs-dot,.hotspot.hs-related .hs-title{outline:3px dashed var(--leaf);outline-offset:3px}
+.hotspot.hs-hidden .hs-dot,.hotspot.hs-hidden .hs-title,.hotspot.hs-hidden .hs-label{opacity:.35}
 /* הופעת ילדים */
 @keyframes popIn{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .hotspot.child-anim{animation:popIn .28s ease-out}
@@ -523,6 +524,8 @@ button.chip:hover{transform:translateY(-2px);background:#fffdf8}
         <div><label>קטגוריה</label><select id="f-category"></select></div>
         <div><label>תאריך</label><input type="text" id="f-date" placeholder="14 ביולי 2026"></div>
       </div>
+
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f-hidden" style="width:auto"> להסתיר מהמבקרים</label>
 
       <label>מספרים גדולים</label>
       <div id="stats-editor"></div>
@@ -908,7 +911,7 @@ function buildHotspotEls() {
 
     const hit = el.querySelector('.hs-dot') || el.querySelector('.hs-title');
     // תג ספירת ילדים על נקודת-אב
-    const kids = childrenOf(hs);
+    const kids = childrenOf(hs).filter(k => !k.hidden);
     if (kids.length) {
       const badge = document.createElement('span');
       badge.className = 'hs-kids';
@@ -955,6 +958,9 @@ function refreshHotspotVisibility() {
     if (hs.kind === 'videowall' && !editMode) hide = true;
     // ילד מוסתר בתצוגה עד שההורה נפתח (בעריכה הכל גלוי כדי למקם)
     if (!editMode && hs.parent) hide = !expandedParents.has(hs.parent);
+    // נקודה מוסתרת: לא מוצגת למבקרים, ובעריכה מופיעה עמומה
+    if (!editMode && (hs.hidden || currentSpace.hotspots.some(p => p.id === hs.parent && p.hidden))) hide = true;
+    hs._el.classList.toggle('hs-hidden', !!hs.hidden);
     hs._el.style.display = hide ? 'none' : '';
     hs._el.classList.toggle('expanded', expandedParents.has(hs.id));
     if (!editMode && hs.parent && expandedParents.has(hs.parent) && !hide) {
@@ -996,7 +1002,7 @@ function clearVideoWalls() {
 }
 function buildVideoWalls() {
   clearVideoWalls();
-  currentSpace.hotspots.filter(h => h.kind === 'videowall' && h.video).forEach(createVideoWall);
+  currentSpace.hotspots.filter(h => h.kind === 'videowall' && h.video && !h.hidden).forEach(createVideoWall);
 }
 function createVideoWall(hs) {
   const video = document.createElement('video');
@@ -1212,7 +1218,7 @@ function cardBodyHTML(hs) {
       b += `<iframe class="card-embed" src="${esc(eu)}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     }
   }
-  const kidCount = childrenOf(hs).length;
+  const kidCount = childrenOf(hs).filter(k => !k.hidden).length;
   if (hs.link || kidCount) {
     b += '<div class="cta-row">';
     if (hs.link) {
@@ -1250,7 +1256,7 @@ function openCard(hs) {
 $('btn-links').onclick = () => {
   const all = [];
   DATA.spaces.forEach(s => (s.hotspots || []).forEach(h => {
-    if (h.kind === 'room' || h.tier === 'title' || h.tier === 'small') return;  // נקודות קטנות לא מעמיסות את הרשימה
+    if (h.hidden || h.kind === 'room' || h.tier === 'title' || h.tier === 'small') return;  // נקודות קטנות לא מעמיסות את הרשימה
     all.push(h);
   }));
   let html = '<div class="modal-inner"><h2><i data-lucide="map"></i> כל מה שיש בבית</h2>';
@@ -1593,6 +1599,7 @@ function openPanel(hs) {
   $('f-tier').value = hs.tier || 'normal';
   $('f-category').value = hs.category || '';
   $('f-date').value = hs.date || '';
+  $('f-hidden').checked = !!hs.hidden;
   $('f-desc').value = hs.description || '';
   $('f-link').value = hs.link || '';
   $('f-linklabel').value = hs.linkLabel || '';
@@ -1736,6 +1743,13 @@ function refreshDot() {
     if (key === 'title' || key === 'icon') refreshDot();
     markDirty();
   });
+});
+
+$('f-hidden').addEventListener('change', () => {
+  if (!selectedHs) return;
+  if ($('f-hidden').checked) selectedHs.hidden = true; else delete selectedHs.hidden;
+  markDirty();
+  refreshHotspotVisibility();
 });
 
 // שיוך לנקודת-אב

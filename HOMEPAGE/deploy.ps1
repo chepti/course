@@ -1,4 +1,4 @@
-# Full deploy of HOMEPAGE/site to Hostinger (chepti.com/home/)
+﻿# Full deploy of HOMEPAGE/site to Hostinger (chepti.com/home/)
 # Usage: .\deploy.ps1
 # Optional: .\deploy.ps1 -SkipData
 
@@ -48,7 +48,9 @@ Write-Host '=== Full deploy to chepti.com/home/ ===' -ForegroundColor Cyan
 
 $core = @(
   (Join-Path $site 'index.html'),
-  (Join-Path $site 'api.php')
+  (Join-Path $site 'api.php'),
+  (Join-Path $site 'agent.php'),
+  (Join-Path $site 'llms.txt')
 )
 if (-not $SkipData) {
   $core += (Join-Path $site 'data.json')
