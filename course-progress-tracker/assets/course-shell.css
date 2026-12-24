@@ -88,7 +88,12 @@
   box-shadow: 0 3px 10px rgba(42, 140, 140, .25);
 }
 .course-topnav-item.is-active .course-topnav-text { color: #fff; }
-.course-topnav-item.is-active .course-topnav-thumb { box-shadow: 0 0 0 2px #fff; }
+.course-topnav-item.is-active /* יחידה נעולה (משתלמים עם גישה חלקית) */
+.course-topnav-item.is-locked a { opacity: .55; }
+.course-topnav-item.is-locked .course-topnav-thumb img { filter: grayscale(1); }
+.course-topnav-item.is-locked a:hover, .course-topnav-item.is-locked a:focus-visible { opacity: .85; }
+
+.course-topnav-thumb { box-shadow: 0 0 0 2px #fff; }
 
 .course-topnav-thumb {
   position: relative;

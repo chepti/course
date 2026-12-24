@@ -2,13 +2,15 @@
 /**
  * Plugin Name: Course Registration
  * Description: רישום אוטומטי לקורס אחרי תשלום Sumit - יצירת משתמשים, תפקיד "לומד בקורס", מייל ברוכים הבאים, מעקב אפילייאטים. הופרד מתוסף Course Progress Tracker.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Chepti
  */
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly.
 }
+
+require_once __DIR__ . '/includes/guest-access.php';
 
 // Constants for course auto registration
 define('CAR_DEFAULT_ROLE', 'לומד בקורס');

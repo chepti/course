@@ -55,11 +55,15 @@ function cpt_render_course_topnav($current) {
     $html .= '<ul class="course-topnav-list">';
     foreach ($units as $u) {
         $is_active = ($u['n'] === $current);
-        $html .= '<li class="course-topnav-item' . ($is_active ? ' is-active' : '') . '">';
-        $html .= '<a href="' . esc_url($u['url']) . '"' . ($is_active ? ' aria-current="page"' : '') . '>';
+        $locked = !empty($u['locked']);
+        $html .= '<li class="course-topnav-item' . ($is_active ? ' is-active' : '') . ($locked ? ' is-locked' : '') . '">';
+        $html .= '<a href="' . esc_url($u['url']) . '"' . ($is_active ? ' aria-current="page"' : '')
+               . ($locked ? ' title="היחידה פתוחה לרשומים לקורס המלא. לחיצה מובילה לפרטים."' : '') . '>';
         $html .= '<span class="course-topnav-thumb">';
         $html .= '<img src="' . esc_url($u['img']) . '" alt="" loading="lazy">';
-        $html .= '<span class="course-topnav-num">' . intval($u['n']) . '</span>';
+        $html .= '<span class="course-topnav-num">' . ($locked
+            ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="נעול"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+            : intval($u['n'])) . '</span>';
         $html .= '</span>';
         $html .= '<span class="course-topnav-text">' . esc_html($u['title']) . '</span>';
         $html .= '</a></li>';
