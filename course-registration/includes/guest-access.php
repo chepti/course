@@ -111,7 +111,8 @@ function cga_join_user($user_id, $group) {
         if (!in_array(CGA_ROLE, (array) $user->roles, true)) { $user->add_role(CGA_ROLE); }
     }
     $url = $group['pages'] ? get_permalink((int) $group['pages'][0]) : '';
-    return $url ?: home_url('/aia/');
+    // הפרמטר עוקף הפניה 301 שנשמרה במטמון מביקור לפני ההצטרפות
+    return $url ? add_query_arg('joined', '1', $url) : home_url('/aia/');
 }
 
 add_action('init', function () {
@@ -161,7 +162,7 @@ add_action('init', function () {
         'כניסה עם גוגל', wp_login_url(home_url('/join/' . $group['token'] . '/')));
 }, 20);
 
-// פג תוקף הגישה: הסבר במקום 404.
+// פג תוקף הגישה: הסבר במקום 404. עדיפות 5, לפני redirect_canonical שמנחש הפניה לעמוד אחר.
 add_action('template_redirect', function () {
     $uid = get_current_user_id();
     if (!is_404() || !cga_is_guest($uid)) { return; }
@@ -175,7 +176,7 @@ add_action('template_redirect', function () {
             }
         }
     }
-});
+}, 5);
 
 function cga_page($status, $title, $text, $btn = '', $url = '') {
     status_header($status);
