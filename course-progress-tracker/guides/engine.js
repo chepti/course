@@ -130,8 +130,9 @@
     // מסדרים לפי הסדר. items כתובים בסדר הנכון
     order: function (s, box) {
       var ul = el('div', 'slots'), n = 0, mix = s.items.map(function (x, i) { return [x, i]; });
-      mix.sort(function (a, b) { return (a[1] * 7 + 3) % (s.items.length + 2) - (b[1] * 7 + 3) % (s.items.length + 2) || b[1] - a[1]; });
-      if (mix[0][1] === 0) mix.push(mix.shift());
+      // סדר מעורבב קבוע לכל אורך, כך שהוא לא ישר ולא הפוך
+      var perm = { 3: [1, 2, 0], 4: [2, 0, 3, 1], 5: [2, 4, 1, 0, 3], 6: [3, 1, 5, 0, 4, 2] }[mix.length];
+      if (perm) mix = perm.map(function (i) { return mix[i]; }); else mix.push(mix.shift());
       mix.forEach(function (x) {
         var b = el('button', 'opt', '<b>?</b><span>' + esc(x[0]) + '</span>');
         b.onclick = function () {

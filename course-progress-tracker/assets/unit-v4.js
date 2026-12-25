@@ -387,7 +387,7 @@
             var f = document.createElement('iframe');
             f.title = 'מדריך אינטראקטיבי';
             f.setAttribute('allow', 'clipboard-write');
-            f.src = C.guidesUrl + 'index.html?embed=1&g=' + encodeURIComponent(btn.getAttribute('data-guide'));
+            f.src = C.guidesUrl + 'index.html?embed=1&g=' + encodeURIComponent(btn.getAttribute('data-guide')) + '&v=' + encodeURIComponent(C.guidesV || '');
             box.appendChild(f);
         }
     }

@@ -199,6 +199,7 @@ function cpt_v4_render_unit($slug, $data) {
         'unit'     => cpt_v4_payload($data, $is_admin),
         'guides'   => (object) cpt_v4_guides(),
         'guidesUrl' => CPT_PLUGIN_URL . 'guides/',
+        'guidesV'  => (string) @filemtime(CPT_PLUGIN_DIR . 'guides/map.json'),
     ];
     if ($is_admin) { $cfg['nonce'] = wp_create_nonce('cpt_fe'); }
     $html .= '<script>window.cptV4=' . wp_json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';</script>';
