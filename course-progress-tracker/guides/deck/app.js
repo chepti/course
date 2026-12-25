@@ -145,7 +145,7 @@ const SC = {
   },
 
   spot(el) {
-    el.innerHTML = `<div class="zoom"><img src="${src('slide-4')}" alt="שקף שבו המילה דרוש מופיעה פעמיים ברצף"><svg viewBox="0 0 1019 573" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linecap="round"><ellipse cx="727" cy="389" rx="32" ry="19" transform="rotate(-4 727 389)"/><ellipse cx="914" cy="420" rx="33" ry="19" transform="rotate(-4 914 420)"/></svg></div><div class="cap"><div class="w"><h2>קוראים לפני שמקרינים</h2><p>בשקף הזה המילה "דרוש" מופיעה פעמיים. דקה של קריאה, ותיקון בעיפרון שמעל המצגת.</p></div>${nav()}</div>`;
+    el.innerHTML = `<div class="zoom"><img src="${src('slide-4')}" alt="שקף שבו המילה דרוש מופיעה פעמיים ברצף"><svg viewBox="0 0 1019 573" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linecap="round"><ellipse cx="727" cy="389" rx="32" ry="19" transform="rotate(-4 727 389)"/><ellipse cx="914" cy="420" rx="33" ry="19" transform="rotate(-4 914 420)"/></svg></div><div class="cap"><div class="w"><h2>קוראים לפני שמקרינים</h2><p>המצגת מוכנה, ובשקף הזה "דרוש" מופיעה פעמיים. מתקנים בעיפרון שמעל המצגת, או מעלים לקנבה ומוחקים במחק הקסם.</p></div>${nav()}</div>`;
     const im = $('img', el); im.style.objectPosition = '100% 50%';
   },
 

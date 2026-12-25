@@ -23,3 +23,4 @@ for k,n in [('wmk417','animal'),('upuvos','home')]:  # גיליון 3 על 2 ש�
     im=Image.open(glob.glob(os.path.join(S,f'*{k}.jpg'))[0]).convert('RGB')
     for i in range(6):
         x,y=(i%3)*400.5,(i//3)*401; out(im.crop((int(x)+12,int(y)+(28 if n=='animal' else 22),int(x)+390,int(y)+390)),f'{n}-{i+1}',300,86)
+for k,n,y in [('htiprg','n-ask',40),('kmicmc','n-outline',20),('3lsxw2','n-save',60),('rmj0v9','n-only',0),('f9oiqx','n-dialog',93)]: ui(k,n,y)  # בניית מתווה לפני המצגת
