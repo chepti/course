@@ -34,6 +34,9 @@ for (const [id, g] of Object.entries(G)) {
 }
 if (/\p{Extended_Pictographic}/u.test(src)) bad.push('יש אימוג\'י');
 if (/[\u2013\u2014]/.test(src)) bad.push('יש קו מפריד ארוך');
+// מדריכים בעיצוב החדש (deck/) מחליפים את הישנים באותם פריטים
+const D2 = new Function(rd('deck/content.js') + '\nreturn GUIDES;')();
+for (const [id, g] of Object.entries(D2)) for (const k of g.on) map[k] = { id, title: g.title, steps: g.scenes.length, dir: 'deck/' };
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 fs.writeFileSync(D + '/guides.js', '/* נבנה אוטומטית. עורכים ב-content/ ומריצים node build.mjs */\n' + src);
 fs.writeFileSync(D + '/shots.js', 'const SHOTS = ' + JSON.stringify(shots) + ';\n');
@@ -41,4 +44,6 @@ fs.writeFileSync(D + '/map.json', JSON.stringify(map));
 // גרסה אוטומטית לקבצים, כדי שהדפדפן לא יציג תוכן ישן
 const v = crypto.createHash('md5').update(rd('guides.js') + rd('shots.js') + rd('engine.js') + rd('style.css')).digest('hex').slice(0, 8);
 fs.writeFileSync(D + '/index.html', rd('index.html').replace(/\?v=\w+/g, '?v=' + v));
+const v2 = crypto.createHash('md5').update(rd('deck/content.js') + rd('deck/app.js') + rd('deck/style.css')).digest('hex').slice(0, 8);
+fs.writeFileSync(D + '/deck/index.html', rd('deck/index.html').replace(/\?v=\w+/g, '?v=' + v2));
 console.log(`${Object.keys(G).length} מדריכים, ${Object.values(G).reduce((n, g) => n + g.steps.length, 0)} צעדים, ${Object.keys(map).length} שיוכים`);

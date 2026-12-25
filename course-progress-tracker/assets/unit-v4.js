@@ -372,10 +372,10 @@
         var g = guideOf(it);
         if (!g) { return ''; }
         return '<section class="cu4-guide">' +
-               '<div class="cu4-guide-bar"><button type="button" class="cu4-guide-btn" data-act="guide" data-guide="' + esc(g.id) + '" aria-expanded="false" aria-controls="cu4-guide-panel">' +
+               '<div class="cu4-guide-bar"><button type="button" class="cu4-guide-btn" data-act="guide" data-guide="' + esc(g.id) + '" data-dir="' + esc(g.dir || '') + '" aria-expanded="false" aria-controls="cu4-guide-panel">' +
                '<span class="cu4-guide-ic">' + icon('pointer') + '</span><span class="cu4-guide-txt"><b>מדריך אינטראקטיבי</b><span>' + esc(g.title) + '</span></span>' +
-               '<span class="cu4-guide-n">' + g.steps + ' צעדים</span>' + icon('chevron') + '</button>' +
-               '<a class="cu4-guide-out" href="' + esc(C.guidesUrl) + 'index.html?g=' + esc(g.id) + '" target="_blank" rel="noopener" aria-label="פתיחת המדריך בחלון נפרד" data-tip="פתיחה בחלון נפרד">' + icon('out') + '</a></div>' +
+               '<span class="cu4-guide-n">' + g.steps + (g.dir ? ' מסכים' : ' צעדים') + '</span>' + icon('chevron') + '</button>' +
+               '<a class="cu4-guide-out" href="' + esc(C.guidesUrl + (g.dir || '')) + 'index.html?g=' + esc(g.id) + '" target="_blank" rel="noopener" aria-label="פתיחת המדריך בחלון נפרד" data-tip="פתיחה בחלון נפרד">' + icon('out') + '</a></div>' +
                '<div class="cu4-guide-panel" id="cu4-guide-panel" hidden></div></section>';
     }
 
@@ -387,7 +387,7 @@
             var f = document.createElement('iframe');
             f.title = 'מדריך אינטראקטיבי';
             f.setAttribute('allow', 'clipboard-write');
-            f.src = C.guidesUrl + 'index.html?embed=1&g=' + encodeURIComponent(btn.getAttribute('data-guide')) + '&v=' + encodeURIComponent(C.guidesV || '');
+            f.src = C.guidesUrl + (btn.getAttribute('data-dir') || '') + 'index.html?embed=1&g=' + encodeURIComponent(btn.getAttribute('data-guide')) + '&v=' + encodeURIComponent(C.guidesV || '');
             box.appendChild(f);
         }
     }
