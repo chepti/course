@@ -107,10 +107,11 @@ function cpt_v4_payload($data, $with_raw = false) {
 }
 
 /** Interactive guides, built by guides/build.mjs: video id or "unit:item id" => {id, title, steps}. */
-function cpt_v4_guides() {
+function cpt_v4_guides($all = false) {
     $file = CPT_PLUGIN_DIR . 'guides/map.json';
     $map  = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
-    return is_array($map) ? $map : [];
+    if (!is_array($map)) { return []; }
+    return $all ? $map : array_filter($map, function ($g) { return ($g['dir'] ?? '') === 'deck/'; });
 }
 
 /** Is the item structure what this page shows right now? */
@@ -197,7 +198,7 @@ function cpt_v4_render_unit($slug, $data) {
         'isAdmin'  => $is_admin,
         'live'     => cpt_v4_enabled(),
         'unit'     => cpt_v4_payload($data, $is_admin),
-        'guides'   => (object) ($is_admin ? cpt_v4_guides() : []), // בעבודה: בינתיים רק מנהלים רואים את המדריכים
+        'guides'   => (object) cpt_v4_guides($is_admin), // ללומדים: רק מדריכי deck. הישנים בעבודה, למנהלים בלבד
         'guidesUrl' => CPT_PLUGIN_URL . 'guides/',
         'guidesV'  => (string) @filemtime(CPT_PLUGIN_DIR . 'guides/map.json'),
     ];
