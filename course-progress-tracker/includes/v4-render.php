@@ -197,7 +197,7 @@ function cpt_v4_render_unit($slug, $data) {
         'isAdmin'  => $is_admin,
         'live'     => cpt_v4_enabled(),
         'unit'     => cpt_v4_payload($data, $is_admin),
-        'guides'   => (object) cpt_v4_guides(),
+        'guides'   => (object) ($is_admin ? cpt_v4_guides() : []), // בעבודה: בינתיים רק מנהלים רואים את המדריכים
         'guidesUrl' => CPT_PLUGIN_URL . 'guides/',
         'guidesV'  => (string) @filemtime(CPT_PLUGIN_DIR . 'guides/map.json'),
     ];
