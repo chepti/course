@@ -149,6 +149,15 @@ const SC = {
     const im = $('img', el); im.style.objectPosition = '100% 50%';
   },
 
+  // שתי תוצאות אמיתיות, ומחליפים ביניהן
+  versus(el, s) {
+    el.innerHTML = `<h2>${s.t}</h2><div class="tabs">${s.tabs.map((t, i) => `<button data-t="${i}">${esc(t.l)}</button>`).join('')}</div><div class="frame"><img alt=""></div><div class="foot"><p aria-live="polite"></p>${nav()}</div>`;
+    const pick = i => { const t = s.tabs[i], im = $('img', el); im.src = src(t.img); im.alt = 'צילום מסך: ' + t.l; $('p', el).textContent = t.p; $('.frame', el).scrollLeft = 0; $$('[data-t]', el).forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === i)); };
+    s.tabs.forEach(t => new Image().src = src(t.img));
+    el.onclick = e => { const b = e.target.closest('[data-t]'); if (b) pick(+b.dataset.t); };
+    pick(0);
+  },
+
   take(el, s) {
     el.style.setProperty('--img', `url(${src(G.scenes[0].img)})`);
     const seg = s.text.split(/(\{[^}]+\})/);

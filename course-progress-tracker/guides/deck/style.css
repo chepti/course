@@ -176,3 +176,12 @@ button.ring{animation:beat 1.5s infinite}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 @media(min-width:641px){.s-take{background:var(--bg) var(--img) left center/cover no-repeat;padding-inline-start:5%;padding-inline-end:46%}.sheet{font-size:clamp(18px,1.75vw,22px)}}
+.s-versus{background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:12px;padding:44px 24px 18px}
+.s-versus h2{font-size:clamp(26px,3.6vw,40px);text-align:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tabs button{border:2px solid var(--hi);border-radius:99px;padding:8px 20px;font:600 18px Fredoka,Assistant,sans-serif;color:inherit;background:none}
+.tabs button[aria-pressed=true]{background:var(--hi);color:var(--ink)}
+.frame{flex:1;min-height:0;width:100%;display:flex;justify-content:center}
+.frame img{max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.3);object-fit:contain}
+.foot{display:flex;align-items:center;gap:16px;width:100%}.foot p{flex:1;margin:0;font-size:19px;line-height:1.4}
+@media(max-width:640px){.s-versus{padding:40px 14px 16px}.frame{display:block;overflow:auto;direction:rtl}.frame img{max-width:none;width:150%;height:auto;align-self:start;max-height:none}.foot{flex-direction:column;align-items:stretch;gap:8px}.foot p{font-size:17px}}
