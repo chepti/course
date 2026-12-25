@@ -57,6 +57,8 @@
         info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
         list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
         eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+        pointer: '<path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1M9.04 9.69a.5.5 0 0 1 .65-.65l11 4.5a.5.5 0 0 1-.07.95l-4.35 1.04a1 1 0 0 0-.74.74l-1.04 4.35a.5.5 0 0 1-.95.07Z"/>',
+        out: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
         star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>'
     };
 
@@ -358,6 +360,44 @@
         return (editing && window.cptV4Edit) ? window.cptV4Edit.toolbar(route) : '';
     }
 
+    // interactive guide for this item: by "unit:item id", or by one of its videos (guides/map.json)
+    function guideOf(it) {
+        var map = C.guides || {}, own = map[C.unitNo + ':' + it.id];
+        if (own) { return own; }
+        var v = (it.videos || []).filter(function (id) { return map[id]; })[0];
+        return v ? map[v] : null;
+    }
+
+    function guideBar(it) {
+        var g = guideOf(it);
+        if (!g) { return ''; }
+        return '<section class="cu4-guide">' +
+               '<div class="cu4-guide-bar"><button type="button" class="cu4-guide-btn" data-act="guide" data-guide="' + esc(g.id) + '" aria-expanded="false" aria-controls="cu4-guide-panel">' +
+               '<span class="cu4-guide-ic">' + icon('pointer') + '</span><span class="cu4-guide-txt"><b>מדריך אינטראקטיבי</b><span>' + esc(g.title) + '</span></span>' +
+               '<span class="cu4-guide-n">' + g.steps + ' צעדים</span>' + icon('chevron') + '</button>' +
+               '<a class="cu4-guide-out" href="' + esc(C.guidesUrl) + 'index.html?g=' + esc(g.id) + '" target="_blank" rel="noopener" aria-label="פתיחת המדריך בחלון נפרד" data-tip="פתיחה בחלון נפרד">' + icon('out') + '</a></div>' +
+               '<div class="cu4-guide-panel" id="cu4-guide-panel" hidden></div></section>';
+    }
+
+    function toggleGuide(btn) {
+        var box = document.getElementById('cu4-guide-panel'), open = box.hidden;
+        box.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        if (open && !box.firstChild) {
+            var f = document.createElement('iframe');
+            f.title = 'מדריך אינטראקטיבי';
+            f.setAttribute('allow', 'clipboard-write');
+            f.src = C.guidesUrl + 'index.html?embed=1&g=' + encodeURIComponent(btn.getAttribute('data-guide'));
+            box.appendChild(f);
+        }
+    }
+
+    // the guide tells us how tall it is
+    window.addEventListener('message', function (e) {
+        var f = document.querySelector('#cu4-guide-panel iframe'), d = e.data;
+        if (f && e.source === f.contentWindow && d && d.cptGuide && d.height > 0) { f.style.height = Math.min(d.height, 2000) + 'px'; }
+    });
+
     function pageItem(it) {
         var g = it.group, ch = g.chapter;
         var crumbs = '<a href="' + firstHref(ch) + '">' + esc(ch.title) + '</a>';
@@ -367,6 +407,7 @@
             '<div class="cu4-crumbs">' + crumbs + '</div>' +
             '<header class="cu4-head"><h2 class="cu4-title">' + esc(it.title) + '</h2>' + statusPill(it) + '</header>' +
             (g.items.length === 1 && g.intro && !it.virtual ? '<div class="cu4-content cu4-gintro">' + g.intro + '</div>' : '') +
+            guideBar(it) +
             '<div class="cu4-content" id="cu4-content">' + (it.html || '<p class="cu4-empty">עדיין אין כאן תוכן.</p>') + '</div>' +
             '<div class="cu4-comments" id="cu4-comments"></div>';
         if (logged) {
@@ -386,6 +427,7 @@
             return '<a class="cu4-card' + (done ? ' is-done' : '') + '" href="' + href('i', it.id) + '">' +
                    '<span class="cu4-card-kind">' + icon(it.kind === 'video' ? 'play' : it.kind) + '</span>' +
                    '<span class="cu4-card-title">' + esc(it.title) + '</span>' +
+                   (guideOf(it) ? '<span class="cu4-card-guide" data-tip="יש כאן מדריך אינטראקטיבי">' + icon('pointer') + '</span>' : '') +
                    '<span class="cu4-mark' + (done ? ' is-done' : '') + '">' + (done ? icon('check') : '') + '</span></a>';
         }).join('') + '</div>';
     }
@@ -813,6 +855,7 @@
         var a = act.getAttribute('data-act');
         if (a === 'menu') { root.classList.add('is-menu-open'); }
         else if (a === 'menu-close') { root.classList.remove('is-menu-open'); }
+        else if (a === 'guide') { toggleGuide(act); }
         else if (a === 'toggle-g') { act.closest('.cu4-g').classList.toggle('is-open'); }
         else if (a === 'copy-notes') {
             var out = [];

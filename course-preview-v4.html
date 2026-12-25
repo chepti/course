@@ -79,6 +79,7 @@ window.cptV4 = { postId: 1, slug: n, unitNo: +n, unitTitle: unit.sidebarTitle, a
   };
 })();
 </script>
+<script>(function () { var r = new XMLHttpRequest(); r.open('GET', 'course-progress-tracker/guides/map.json', false); r.send(); cptV4.guides = JSON.parse(r.responseText); cptV4.guidesUrl = 'course-progress-tracker/guides/'; })();</script>
 <script src="course-progress-tracker/assets/unit-v4.js"></script>
 <script>if (window.cptV4.isAdmin) { var s = document.createElement('script'); s.src = 'course-progress-tracker/assets/unit-v4-edit.js'; document.body.appendChild(s); }</script>
 </body>

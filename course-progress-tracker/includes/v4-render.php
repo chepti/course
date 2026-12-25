@@ -106,6 +106,13 @@ function cpt_v4_payload($data, $with_raw = false) {
     ];
 }
 
+/** Interactive guides, built by guides/build.mjs: video id or "unit:item id" => {id, title, steps}. */
+function cpt_v4_guides() {
+    $file = CPT_PLUGIN_DIR . 'guides/map.json';
+    $map  = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
+    return is_array($map) ? $map : [];
+}
+
 /** Is the item structure what this page shows right now? */
 function cpt_v4_page_active($post_id = 0) {
     $post_id = $post_id ? (int) $post_id : (int) get_queried_object_id();
@@ -190,6 +197,8 @@ function cpt_v4_render_unit($slug, $data) {
         'isAdmin'  => $is_admin,
         'live'     => cpt_v4_enabled(),
         'unit'     => cpt_v4_payload($data, $is_admin),
+        'guides'   => (object) cpt_v4_guides(),
+        'guidesUrl' => CPT_PLUGIN_URL . 'guides/',
     ];
     if ($is_admin) { $cfg['nonce'] = wp_create_nonce('cpt_fe'); }
     $html .= '<script>window.cptV4=' . wp_json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';</script>';

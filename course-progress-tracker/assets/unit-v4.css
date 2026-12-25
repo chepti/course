@@ -235,6 +235,29 @@ html.cpt-v4-root, html:has(body.cpt-v4-page), body.cpt-v4-page { overflow-x: cli
 #cu4 .cu4-pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--cu4-line); }
 #cu4 .cu4-pager .cu4-pill { min-width: 0; }
 
+/* ---------- interactive guide (guides/) ---------- */
+
+#cu4 .cu4-guide { margin: 0 0 22px; border: 1.5px solid color-mix(in srgb, var(--cu4-accent) 38%, #fff); border-radius: 18px; background: #fff; overflow: hidden; }
+#cu4 .cu4-guide-bar { display: flex; align-items: center; background: var(--cu4-tint); }
+#cu4 .cu4-guide-btn {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 14px; min-height: 58px;
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--cu4-ink); font: inherit; font-size: 16px; text-align: start; cursor: pointer;
+}
+#cu4 .cu4-guide-btn:hover, #cu4 .cu4-guide-btn:focus { background: color-mix(in srgb, var(--cu4-accent) 8%, transparent); color: var(--cu4-ink); }
+#cu4 .cu4-guide-btn:focus-visible { outline: 3px solid var(--cu4-accent); outline-offset: -3px; }
+#cu4 .cu4-guide-ic { width: 38px; height: 38px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--cu4-accent); color: #fff; }
+#cu4 .cu4-guide-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+#cu4 .cu4-guide-txt b { font-weight: 700; }
+#cu4 .cu4-guide-txt span { color: var(--cu4-muted); font-size: 15px; }
+#cu4 .cu4-guide-n { flex: none; font-size: 14px; padding: 3px 12px; border-radius: 999px; background: #fff; color: var(--cu4-ink); }
+#cu4 .cu4-guide-btn > .cu4-ic { transition: transform .2s; }
+#cu4 .cu4-guide-btn[aria-expanded="true"] > .cu4-ic { transform: rotate(180deg); }
+#cu4 .cu4-guide-out { flex: none; width: 46px; height: 46px; margin-inline-end: 6px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--cu4-ink); }
+#cu4 .cu4-guide-out:hover { background: #fff; color: var(--cu4-accent); }
+#cu4 .cu4-guide-panel[hidden] { display: none; }
+#cu4 .cu4-guide-panel iframe { display: block; width: 100%; height: 460px; border: 0; }
+#cu4 .cu4-card-guide { flex: none; display: flex; color: var(--cu4-accent); }
+
 /* ---------- notes ---------- */
 
 #cu4 .cu4-note { margin-top: 30px; padding: 16px 18px; border-radius: 14px; background: #fffbea; border: 1px solid #f3e6ae; }
@@ -378,6 +401,7 @@ html.cpt-v4-root, html:has(body.cpt-v4-page), body.cpt-v4-page { overflow-x: cli
 /* ---------- small screens: the curriculum becomes a drawer ---------- */
 
 @media (max-width: 900px) {
+  #cu4 .cu4-guide-n { display: none; }
   #cu4 .cu4-menu-btn { display: inline-flex; }
   #cu4 .cu4-top { padding: 12px 14px; gap: 10px; }
   #cu4 .cu4-prog { flex-basis: 100%; min-width: 0; order: 3; }
